@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CineRec — Netflix Recommendation System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-left">
+    <span class="logo">🎬 CineRec</span>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="switchTab('home',this)">Home</button>
+      <button class="nav-btn" onclick="switchTab('browse',this)">Browse</button>
+      <button class="nav-btn" onclick="switchTab('analytics',this)">Analytics</button>
+      <button class="nav-btn" onclick="switchTab('about',this)">How It Works</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search movies & shows…" oninput="onSearch(this.value)"/>
+      <button class="clear-btn" id="clearBtn" onclick="clearSearch()" style="display:none">✕</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOADING -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="spinner"></div>
+    <p>Loading 8,809 titles…</p>
+  </div>
+</div>
+
+<!-- VIEWS -->
+<main id="app" style="display:none">
+
+  <!-- HOME -->
+  <div id="tab-home" class="tab-view active">
+    <div class="hero">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-content">
+        <div class="hero-badge" id="heroBadge">FEATURED</div>
+        <h1 id="heroTitle">Loading…</h1>
+        <p id="heroDesc"></p>
+        <div class="hero-meta" id="heroMeta"></div>
+        <div class="hero-actions">
+          <button class="btn-primary" id="heroPlayBtn">▶ More Info</button>
+        </div>
+      </div>
+    </div>
+    <div id="homeRows" class="rows-container"></div>
+  </div>
+
+  <!-- BROWSE -->
+  <div id="tab-browse" class="tab-view">
+    <div class="browse-header">
+      <h2>Browse All Titles</h2>
+      <div class="filters">
+        <select id="filterType" onchange="applyFilters()">
+          <option value="">All Types</option>
+          <option value="Movie">Movies</option>
+          <option value="TV Show">TV Shows</option>
+        </select>
+        <select id="filterGenre" onchange="applyFilters()">
+          <option value="">All Genres</option>
+        </select>
+        <select id="filterYear" onchange="applyFilters()">
+          <option value="">All Years</option>
+        </select>
+        <select id="filterRating" onchange="applyFilters()">
+          <option value="">All Ratings</option>
+        </select>
+        <button class="reset-btn" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="results-count" id="browseCount"></div>
+    </div>
+    <div id="browseGrid" class="card-grid"></div>
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="load-more-btn" onclick="loadMore()">Load More</button>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div id="tab-analytics" class="tab-view">
+    <div class="analytics-header">
+      <h2>📊 Dataset Analytics</h2>
+      <p class="subtitle">Exploratory Data Analysis of 8,809 Netflix titles</p>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Movies vs TV Shows</h3>
+        <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Top Genres</h3>
+        <div class="chart-wrap"><canvas id="genreChart"></canvas></div>
+      </div>
+      <div class="chart-card wide">
+        <h3>Content Added by Year</h3>
+        <div class="chart-wrap"><canvas id="yearChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Maturity Ratings</h3>
+        <div class="chart-wrap"><canvas id="ratingChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Top Countries</h3>
+        <div class="chart-wrap"><canvas id="countryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div id="tab-about" class="tab-view">
+    <div class="about-wrap">
+      <h2>⚙️ How the Recommendation System Works</h2>
+      <p class="subtitle">A hybrid content-based filtering system built on 8,809 Netflix titles</p>
+
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-num">1</div>
+          <div class="pipe-body">
+            <h4>Data Cleaning</h4>
+            <p>Raw Netflix CSV → strip nulls, normalise ratings, parse genres, cast, and director fields into clean structured data.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-num">2</div>
+          <div class="pipe-body">
+            <h4>Feature Engineering</h4>
+            <p>Each title is converted into a weighted text "soup": <code>genre × 2 + director × 2 + top-5 cast + description</code></p>
+          </div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-num">3</div>
+          <div class="pipe-body">
+            <h4>TF-IDF Vectorisation</h4>
+            <p>10,000-feature bi-gram TF-IDF matrix built with scikit-learn. Each title becomes a sparse high-dimensional vector.</p>
+          </div>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-num">4</div>
+          <div class="pipe-body">
+            <h4>Cosine Similarity</h4>
+            <p>Pairwise cosine similarity computed in batches of 500 across all 8,809 titles. Top-12 similar titles saved per entry.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="algo-cards">
+        <div class="algo-card" style="border-color:#e50914">
+          <h4>Content-Based Filtering</h4>
+          <p>Recommends titles with similar genres, director style, cast, and description themes. Works for every title from day one.</p>
+          <div class="tag-row"><span class="tag red">Genres</span><span class="tag red">Director</span><span class="tag red">Cast</span><span class="tag red">Description</span></div>
+        </div>
+        <div class="algo-card" style="border-color:#f5a623">
+          <h4>Popularity Ranking</h4>
+          <p>Trending rows on the home page surface recently-added titles weighted by recency. Helps new users discover content.</p>
+          <div class="tag-row"><span class="tag orange">Recency</span><span class="tag orange">Trending</span></div>
+        </div>
+        <div class="algo-card" style="border-color:#43e97b">
+          <h4>Cold-Start Solution</h4>
+          <p>Genre filter + popularity fallback ensures every new user sees relevant content before giving any explicit preference signal.</p>
+          <div class="tag-row"><span class="tag green">Genre Pref</span><span class="tag green">Fallback</span></div>
+        </div>
+      </div>
+
+      <div class="tech-stack">
+        <h4>Tech Stack</h4>
+        <div class="tech-row">
+          <span class="tech-badge">Python 3.12</span>
+          <span class="tech-badge">scikit-learn</span>
+          <span class="tech-badge">pandas</span>
+          <span class="tech-badge">TF-IDF</span>
+          <span class="tech-badge">Cosine Similarity</span>
+          <span class="tech-badge">Vanilla JS</span>
+          <span class="tech-badge">Chart.js</span>
+          <span class="tech-badge">GitHub Pages</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MOVIE MODAL -->
+<div id="modal" class="modal-overlay hidden" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hero">
+      <div class="modal-badge" id="modalBadge"></div>
+      <h2 id="modalTitle"></h2>
+      <div class="modal-meta" id="modalMeta"></div>
+    </div>
+    <div class="modal-body">
+      <p id="modalDesc"></p>
+      <div class="modal-details" id="modalDetails"></div>
+      <div class="modal-recs">
+        <h3>Similar Titles</h3>
+        <div id="modalRecGrid" class="rec-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
