@@ -1,45 +1,98 @@
-# Hybrid Movie Recommendation System
-This project implements a hybrid movie recommendation system, combining collaborative filtering and content-based filtering. It leverages user ratings and movie metadata (tags) to generate personalized recommendations. The dataset includes information about movies, ratings, and tags, enabling the recommendation system to suggest relevant movies based on user preferences and the movie's features.
-## Table of Contents
-- Introduction
-- Installation
-- Usage
-- Data
-- Models
-- Evaluation
-- Libraries
+# 🎬 Hybrid Movie Recommendation System
 
-## Introduction
-The goal of this project is to recommend movies to users by combining collaborative filtering and content-based filtering techniques. The system uses matrix factorization to predict user ratings and cosine similarity to compare movies based on their tags. The hybrid model integrates both approaches to provide more accurate and diverse recommendations.
-## Installation
-- Clone the repository.
-- Install the required libraries
-- Ensure you have Python (preferably version 3.6 or above) installed.
-## Usage
-- Place the datasets (genome-scores.csv, genome-tags.csv, links.csv, movies.csv, ratings.csv, tags.csv) in the project directory.
-- Run the script hybrid_recommendation.py to execute the analysis and generate movie recommendations.
-- You can modify the number of recommendations by changing the top_n parameter.
-## Data
-The project uses the MovieLens dataset, which contains user ratings, movie metadata, and tag relevance scores. Key data files include:
-- ratings.csv: User ratings of movies
-- movies.csv: Movie information (e.g., title, genres)
-- genome-scores.csv: Tag relevance scores for each movie
-- genome-tags.csv: Tags associated with movies
-The data preprocessing steps include:
-- Creating user-item and movie-tag matrices
-- Normalizing tag relevance scores
-- Applying Singular Value Decomposition (SVD) for matrix factorization
-## Models
-This project implements a hybrid recommendation system, combining:
-- Collaborative Filtering: Predicts user ratings using matrix factorization with SVD.
-- Content-Based Filtering: Computes cosine similarity between movies based on their tags.
-The hybrid model blends the results from both approaches using a weighted combination.
-## Evaluation
-The performance of the recommendation system is evaluated based on the quality of the top 10 movie recommendations for a sample user. Key metrics include:
-- Predicted Ratings: Accuracy of the predicted ratings for unseen movies.
-- Cosine Similarity: Measures the similarity between movies based on their tags.
-## Libraries
-The project depends on the following Python libraries:
-- pandas
-- numpy
-- scikit-learn
+A complete movie recommendation system using **Content-Based Filtering**, **Collaborative Filtering (SVD)**, and a **Hybrid model** — built on the MovieLens dataset.
+
+> Original source: [anigode/Hybrid-Movie-Recommendation-System](https://github.com/anigode/Hybrid-Movie-Recommendation-System)
+
+---
+
+## 📁 Project Structure
+
+```
+Aditya228591/
+├── Movie .ipynb        # Main notebook (all algorithms inside)
+├── requirements.txt    # Python dependencies
+├── setup.sh            # One-command setup script
+└── README.md           # This file
+```
+
+---
+
+## ⚙️ Setup & Installation
+
+### Option A — Using the setup script (recommended)
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+### Option B — Manual install
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 📦 Dataset Download (Required)
+
+The dataset is NOT included due to size. Download it here:
+
+👉 https://grouplens.org/datasets/movielens/latest/
+
+Download **ml-latest.zip** (Full dataset ~330 MB), extract and place these 6 files in the project root:
+
+```
+movies.csv
+ratings.csv
+tags.csv
+links.csv
+genome-scores.csv
+genome-tags.csv
+```
+
+---
+
+## 🚀 Running the Notebook
+
+```bash
+jupyter notebook "Movie .ipynb"
+```
+
+Then run all cells top to bottom (Kernel → Restart & Run All).
+
+---
+
+## 🧠 Algorithms Implemented
+
+| Method | Technique | Library |
+|--------|-----------|---------|
+| Content-Based Filtering | Cosine Similarity on genome tags | scikit-learn |
+| Collaborative Filtering | Truncated SVD Matrix Factorization | scikit-learn |
+| Hybrid Model | Weighted blend of both scores | custom |
+
+---
+
+## 🔧 Key Parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| top_n | 10 | Number of recommendations to return |
+| alpha | 0.5 | Hybrid weight (0=pure content, 1=pure CF) |
+| n_components | 50 | SVD latent dimensions |
+| user_id | 42 | Target user for recommendations |
+
+---
+
+## 📊 Dependencies
+
+```
+pandas, numpy, scikit-learn, matplotlib, seaborn, scipy, jupyter
+```
+
+---
+
+## ⚠️ Common Issues
+
+- FileNotFoundError on genome files → Use the Full dataset, not ml-latest-small
+- Slow loading → Filter: genome_scores = genome_scores[genome_scores['relevance'] > 0.5]
+- Invalid user ID → Valid range is 1–283228 for full dataset
