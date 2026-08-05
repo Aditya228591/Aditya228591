@@ -17,7 +17,7 @@
 aditya = {
     "degree"    : "B.Tech — Artificial Intelligence & Data Science",
     "college"   : "ADGIPS, Delhi",
-    "year"      : "1st Year",
+    "year"      : "2nd Year",
     "interests" : ["Machine Learning", "NLP", "Recommendation Systems", "Data Analysis"],
     "languages" : ["Python", "C", "SQL", "HTML/CSS"],
     "currently" : "Building ML projects & seeking AI/ML internships 🚀"
